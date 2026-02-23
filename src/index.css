@@ -13,3 +13,11 @@
     font-family: 'PingFang SC';
     src: url("./assets/PingFang Bold.ttf");
 }
+@font-face {
+    font-family: "PingFang SC Regular";
+    src: url("./assets/PingFang Regular.ttf");
+}
+@font-face {
+    font-family: "SFPro Regular";
+    src: url("./assets/SF-Pro-Display-Regular.otf");
+}

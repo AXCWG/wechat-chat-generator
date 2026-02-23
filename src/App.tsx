@@ -1,6 +1,6 @@
 import {Component, createEffect, createResource, createSignal, Match, Switch} from 'solid-js';
 import GroupBox from "./Elements";
-import {IStuff, Message, Person, Timestamp} from "./Types/Types";
+import {FirstMessageTimestamp, IStuff, Message, Person, Timestamp} from "./Types/Types";
 import dPic from "./assets/default.jpg";
 import batteryIcon from "./assets/battery.svg";
 import wifiIcon from "./assets/wifi.svg";
@@ -11,6 +11,9 @@ import dotIcon from "./assets/dotdotdot.svg"
 import speakIcon from "./assets/speak.svg";
 import postIcon from "./assets/post.svg";
 import moreIcon from "./assets/more.svg";
+
+import bubble from "./assets/bubble.svg";
+
 const App: Component = () => {
     enum Tab {
         Text,
@@ -48,7 +51,7 @@ const App: Component = () => {
             }
             ref.ContentCanvas.style.maxWidth = ref.Canvas.clientWidth + "px";
             ref.ContentCanvas.width = ref.Canvas.width;
-            ref.ContentCanvas.height = 300;
+            ref.ContentCanvas.height = 1000;
 
             let context = ref.Canvas.getContext("2d");
 
@@ -58,12 +61,70 @@ const App: Component = () => {
                 context.fillStyle = "#111111"
                 context.fillRect(0, 0, ref.Canvas.width, ref.Canvas.height);
                 let contentCanvasContext = ref.ContentCanvas.getContext("2d");
-                if(contentCanvasContext){
-                    contentCanvasContext.fillStyle = "#FFFFFF"
-                    contentCanvasContext.fillRect(0,0, ref.ContentCanvas.width, ref.ContentCanvas.height);
+                if (contentCanvasContext) {
 
+
+                    // draw first message
+                    document.fonts.load("41px SFPro Regular,PingFang SC Regular").then(() => {
+                        contentCanvasContext.fillStyle = "#595959"
+                        contentCanvasContext.font = "41px SFPro Regular, PingFang SC Regular"
+                        contentCanvasContext.textBaseline = "top"
+                        console.log((l[0] as FirstMessageTimestamp).time);
+                        const firstTimestampDimensions = [ref.ContentCanvas.width / 2 - contentCanvasContext.measureText((l[0] as FirstMessageTimestamp).time).width / 2, 56, contentCanvasContext.measureText((l[0] as FirstMessageTimestamp).time).width, contentCanvasContext.measureText((l[0] as FirstMessageTimestamp).time).actualBoundingBoxAscent + contentCanvasContext.measureText((l[0] as FirstMessageTimestamp).time).actualBoundingBoxDescent]
+                        contentCanvasContext.fillText((l[0] as FirstMessageTimestamp).time, firstTimestampDimensions[0], firstTimestampDimensions[1])
+                        context.drawImage(ref.ContentCanvas, 0, 320, ref.ContentCanvas.width, ref.ContentCanvas.height);
+
+                        const firstMessage = firstTimestampDimensions[1] + firstTimestampDimensions[3] + 65;
+                        for (let i = 1; i < l.length; i++) {
+                            console.log(l[i]);
+                            if ("message" in l[i]) {
+                                let m = l[i] as Message
+                                if (m.profilePic instanceof Blob) {
+                                    console.log("blob")
+                                    const profilePicImage = new Image();
+                                    profilePicImage.src = URL.createObjectURL(m.profilePic);
+                                    profilePicImage.style.borderRadius = "10.843";
+                                    profilePicImage.onload = () => {
+                                        contentCanvasContext.save()
+                                        let region = new Path2D()
+                                        region.roundRect(32,firstMessage,123,123,10.843);
+                                        contentCanvasContext.clip(region);
+                                        contentCanvasContext.drawImage(profilePicImage, 32, firstMessage, 123, 123);
+                                        contentCanvasContext.restore()
+                                        context.drawImage(ref.ContentCanvas, 0, 320, ref.ContentCanvas.width, ref.ContentCanvas.height);
+
+                                    }
+                                }
+                                else {
+                                    console.log("url")
+                                    const profilePicImage = new Image();
+                                    profilePicImage.src = m.profilePic;
+
+                                    profilePicImage.onload = () => {
+                                        contentCanvasContext.save()
+                                        let region = new Path2D()
+                                        region.roundRect(32,firstMessage,123,123,10.843);
+                                        contentCanvasContext.clip(region);
+                                        contentCanvasContext.drawImage(profilePicImage, 32, firstMessage, 123, 123);
+                                        contentCanvasContext.restore()
+                                        context.drawImage(ref.ContentCanvas, 0, 320, ref.ContentCanvas.width, ref.ContentCanvas.height);
+
+                                    }
+                                }
+
+                                let bubbleImage = new Image();
+                                bubbleImage.src = bubble;
+                                bubbleImage.onload = ()=>{
+                                    contentCanvasContext.drawImage(bubbleImage,0,0,300,123);
+                                }
+
+                                context.drawImage(ref.ContentCanvas, 0, 320, ref.ContentCanvas.width, ref.ContentCanvas.height);
+
+                            }
+                        }
+
+                    })
                 }
-                context.drawImage(ref.ContentCanvas, 0, 320)
                 // Right side status bar
 
                 const batteryIconImage = new Image();
@@ -107,7 +168,6 @@ const App: Component = () => {
                 const lowerTitle = 318;
 
 
-
                 document.fonts.load("41px SFPro Medium").then(() => {
                     // IF Dark mode: 46
                     // IF Light mode: 255-46
@@ -125,29 +185,29 @@ const App: Component = () => {
 
                 const backIconImage = new Image();
                 backIconImage.src = backIcon;
-                backIconImage.onload = ()=>{
+                backIconImage.onload = () => {
                     context.filter = "invert(100%)";
                     context.drawImage(backIconImage, 51, upperTitle + 40, backIconImage.width * 1.5, backIconImage.height * 1.5);
                     context.filter = "none";
                 }
 
-                document.fonts.load("50px SFPro, PingFang SC").then(()=>{
+                document.fonts.load("50px SFPro, PingFang SC").then(() => {
                     context.fillStyle = "#cfcfcf"
                     context.font = "50px SFPro, PingFang SC"
                     context.textBaseline = "middle"
 
-                    context.fillText(c.title, ref.Canvas!.width/2-context.measureText(c.title).width / 2, upperTitle + (lowerTitle - upperTitle) / 2)
+                    context.fillText(c.title, ref.Canvas!.width / 2 - context.measureText(c.title).width / 2, upperTitle + (lowerTitle - upperTitle) / 2)
                 })
                 const dotIconImage = new Image();
                 dotIconImage.src = dotIcon;
-                dotIconImage.onload = ()=>{
+                dotIconImage.onload = () => {
                     context.filter = "invert(100%)";
-                    context.drawImage(dotIconImage, ref.Canvas!.width - dotIconImage.width * 1.5 -57, upperTitle + (lowerTitle - upperTitle) / 2 - (dotIconImage.height*1.5/2), dotIconImage.width * 1.5, dotIconImage.height * 1.5)
+                    context.drawImage(dotIconImage, ref.Canvas!.width - dotIconImage.width * 1.5 - 57, upperTitle + (lowerTitle - upperTitle) / 2 - (dotIconImage.height * 1.5 / 2), dotIconImage.width * 1.5, dotIconImage.height * 1.5)
                     context.filter = "none";
                 }
 
                 context.fillStyle = "#2d2d2d"
-                context.fillRect(0,lowerTitle, ref.Canvas.width, 1);
+                context.fillRect(0, lowerTitle, ref.Canvas.width, 1);
 
                 // Chin and text bar
 
@@ -155,43 +215,41 @@ const App: Component = () => {
 
 
                 context.fillStyle = "#1c1c1c"
-                context.fillRect(0,ref.Canvas.height - 269, ref.Canvas.width, 269);
+                context.fillRect(0, ref.Canvas.height - 269, ref.Canvas.width, 269);
                 context.fillStyle = "#343434"
                 context.fillRect(0, ref.Canvas.height - 270, ref.Canvas.width, 1)
 
                 const speakIconImage = new Image();
                 speakIconImage.src = speakIcon;
-                speakIconImage.onload = ()=>{
+                speakIconImage.onload = () => {
                     const speakDimensions = [32, chinUpper + 44, speakIconImage.width * 1.5, speakIconImage.height * 1.5]
                     context.filter = "invert(100%)";
-                    context.drawImage(speakIconImage, speakDimensions[0], speakDimensions[1], speakDimensions[2], speakDimensions[3] );
+                    context.drawImage(speakIconImage, speakDimensions[0], speakDimensions[1], speakDimensions[2], speakDimensions[3]);
                     context.filter = "none";
 
 
                     const moreIconImage = new Image();
                     moreIconImage.src = moreIcon;
-                    moreIconImage.onload = ()=>{
-                        const moreDimensions = [ref.Canvas!.width - speakIconImage.width*1.5 - 32, chinUpper + 44, speakIconImage.width * 1.5, speakIconImage.height * 1.5]
+                    moreIconImage.onload = () => {
+                        const moreDimensions = [ref.Canvas!.width - speakIconImage.width * 1.5 - 32, chinUpper + 44, speakIconImage.width * 1.5, speakIconImage.height * 1.5]
                         context.filter = "invert(100%)";
-                        context.drawImage(moreIconImage, ref.Canvas!.width - speakIconImage.width*1.5 - 32, chinUpper + 44, speakIconImage.width * 1.5, speakIconImage.height * 1.5)
+                        context.drawImage(moreIconImage, ref.Canvas!.width - speakIconImage.width * 1.5 - 32, chinUpper + 44, speakIconImage.width * 1.5, speakIconImage.height * 1.5)
                         context.filter = "none";
                         const postIconImage = new Image();
                         postIconImage.src = postIcon;
-                        postIconImage.onload = ()=> {
+                        postIconImage.onload = () => {
                             const postDimensions = [moreDimensions[0] - postIconImage.width * 1.5 - 40, chinUpper + 44, speakIconImage.width * 1.5, speakIconImage.height * 1.5]
                             context.filter = "invert(100%)";
-                            context.drawImage(postIconImage, postDimensions[0], postDimensions[1], postDimensions[2], postDimensions[3] );
+                            context.drawImage(postIconImage, postDimensions[0], postDimensions[1], postDimensions[2], postDimensions[3]);
                             context.filter = "none";
 
                             context.beginPath()
                             context.fillStyle = "#2c2c2c"
-                            context.roundRect(144, chinUpper + 24, ref.Canvas!.width - 144 - 32-40-32-moreDimensions[3]-postDimensions[3], 120, 10.843);
+                            context.roundRect(144, chinUpper + 24, ref.Canvas!.width - 144 - 32 - 40 - 32 - moreDimensions[3] - postDimensions[3], 120, 10.843);
                             context.fill()
                         }
                     }
                 }
-
-
 
 
             }
@@ -200,9 +258,9 @@ const App: Component = () => {
 
 
     const [list, setList] = createSignal<IStuff[]>([
-        {time: Date.now()} as Timestamp, {
+        {time: "2020年11月13日 16:57"} as Timestamp, {
             message: "Fuck you. ",
-            sender: people().find((s) => s.name === "Dad")
+            sender: "Another", profilePic: dPic
         } as Message
     ]);
 
@@ -250,7 +308,7 @@ const App: Component = () => {
                                 <label for={"title"}>
                                     标题（对话者）
                                 </label>
-                                <input value={config().title} id={"title"} class={"input"} onInput={(e)=>{
+                                <input value={config().title} id={"title"} class={"input"} onInput={(e) => {
                                     setConfig({
                                         ...config(),
                                         title: e.target.value

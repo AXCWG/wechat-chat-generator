@@ -11,9 +11,9 @@ interface FirstMessageTimestamp extends IStuff{
 interface Message extends IStuff{
     message: string;
     sender: string;
-    profilePic: Blob;
+    profilePic: Blob | string;
 }
 interface Person{
     name: string; profilePic: Blob;
 }
-export type {IStuff, Timestamp, Message, Person};
+export type {IStuff, Timestamp,FirstMessageTimestamp, Message, Person};
