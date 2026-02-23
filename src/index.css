@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+@plugin 'daisyui';
+
+@font-face {
+    font-family: 'SFPro';
+    src: url('./assets/SF-Pro-Display-Semibold.otf')  /* Use the correct URL and format */
+}
+@font-face {
+    font-family: 'SFPro Medium';
+    src: url('./assets/SF-Pro-Display-Medium.otf')  /* Use the correct URL and format */
+}
+@font-face {
+    font-family: 'PingFang SC';
+    src: url("./assets/PingFang Bold.ttf");
+}
