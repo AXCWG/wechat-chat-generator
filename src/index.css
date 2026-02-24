@@ -21,3 +21,7 @@
     font-family: "SFPro Regular";
     src: url("./assets/SF-Pro-Display-Regular.otf");
 }
+@font-face {
+    font-family: "PingFang SC Medium";
+    src: url("./assets/PingFang Medium.ttf");
+}

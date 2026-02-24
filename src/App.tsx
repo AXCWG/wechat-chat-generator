@@ -13,6 +13,7 @@ import postIcon from "./assets/post.svg";
 import moreIcon from "./assets/more.svg";
 
 import bubble from "./assets/bubble.svg";
+import bubbleRight from "./assets/bubble_right.svg";
 
 const App: Component = () => {
     enum Tab {
@@ -101,24 +102,40 @@ const App: Component = () => {
                                     profilePicImage.src = m.profilePic;
 
                                     profilePicImage.onload = () => {
+                                        const profilePicDimensions = [ref.ContentCanvas.width - 123 - 32, firstMessage, 123, 123];
                                         contentCanvasContext.save()
                                         let region = new Path2D()
-                                        region.roundRect(32,firstMessage,123,123,10.843);
+                                        region.roundRect(profilePicDimensions[0], profilePicDimensions[1],profilePicDimensions[2],profilePicDimensions[3], 10.843);
                                         contentCanvasContext.clip(region);
-                                        contentCanvasContext.drawImage(profilePicImage, 32, firstMessage, 123, 123);
+                                        contentCanvasContext.drawImage(profilePicImage, profilePicDimensions[0], profilePicDimensions[1], profilePicDimensions[2], profilePicDimensions[3]);
                                         contentCanvasContext.restore()
                                         context.drawImage(ref.ContentCanvas, 0, 320, ref.ContentCanvas.width, ref.ContentCanvas.height);
+                                        let bubbleImage = new Image();
+                                        bubbleImage.src = bubbleRight;
+                                        bubbleImage.onload = ()=>{
+                                            const bubbleImageDimensions = [profilePicDimensions[0] - 22-bubbleImage.width, profilePicDimensions[1] ,(profilePicDimensions[3] / bubbleImage.height   )* bubbleImage.width, profilePicDimensions[3]]
+                                            contentCanvasContext.drawImage(bubbleImage, bubbleImageDimensions[0], bubbleImageDimensions[1], bubbleImageDimensions[2], bubbleImageDimensions[3]);
 
+                                            document.fonts.load("52px SFPro Regular, PingFang SC Medium").then(()=>{
+                                                contentCanvasContext.font = "52px SFPro Regular, PingFang SC Medium";
+                                                const bubbleDimensionX = bubbleImageDimensions[0]-42-42-contentCanvasContext.measureText(m.message).width;
+                                                contentCanvasContext.roundRect(bubbleDimensionX, bubbleImageDimensions[1], 42+42+contentCanvasContext.measureText(m.message).width, bubbleImageDimensions[3],10.843)
+                                                contentCanvasContext.fillStyle = "#28b561"
+                                                contentCanvasContext.fill()
+                                                contentCanvasContext.fillStyle = "#04120a"
+                                                contentCanvasContext.fillText(m.message, bubbleDimensionX + 40, bubbleImageDimensions[1]+40)
+
+                                                context.drawImage(ref.ContentCanvas, 0, 320, ref.ContentCanvas.width, ref.ContentCanvas.height);
+                                            })
+
+
+
+                                        }
                                     }
                                 }
 
-                                let bubbleImage = new Image();
-                                bubbleImage.src = bubble;
-                                bubbleImage.onload = ()=>{
-                                    contentCanvasContext.drawImage(bubbleImage,0,0,300,123);
-                                }
 
-                                context.drawImage(ref.ContentCanvas, 0, 320, ref.ContentCanvas.width, ref.ContentCanvas.height);
+
 
                             }
                         }
@@ -259,8 +276,8 @@ const App: Component = () => {
 
     const [list, setList] = createSignal<IStuff[]>([
         {time: "2020年11月13日 16:57"} as Timestamp, {
-            message: "Fuck you. ",
-            sender: "Another", profilePic: dPic
+            message: "QQ号多少",
+            sender: "Another", profilePic: dPic, self : true
         } as Message
     ]);
 

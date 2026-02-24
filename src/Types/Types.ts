@@ -1,5 +1,4 @@
 interface IStuff{
-
 }
 interface Timestamp extends IStuff{
 
@@ -12,6 +11,7 @@ interface Message extends IStuff{
     message: string;
     sender: string;
     profilePic: Blob | string;
+    self: boolean;
 }
 interface Person{
     name: string; profilePic: Blob;
